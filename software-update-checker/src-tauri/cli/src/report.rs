@@ -163,7 +163,10 @@ pub fn text(ctx: &Context) -> String {
 // ---------------------------------------------------------------- JSON
 
 fn component_json(c: &Component) -> Value {
-    json!({ "id": c.id, "ecosystem": c.ecosystem, "group": c.group, "name": c.name, "version": c.version, "purl": c.purl, "direct": c.direct })
+    json!({
+        "id": c.id, "ecosystem": c.ecosystem, "group": c.group, "name": c.name, "version": c.version, "purl": c.purl,
+        "direct": c.direct, "scope": c.scope, "optional": c.notes.iter().any(|n| n == "optional"),
+    })
 }
 
 pub fn json(ctx: &Context) -> String {
@@ -368,6 +371,8 @@ mod tests {
         let mut c = Component::new("npm:express@4.17.1", Ecosystem::Npm, "express");
         c.version = Some("4.17.1".into());
         c.purl = Some("pkg:npm/express@4.17.1".into());
+        c.scope = Some("dev".into());
+        c.notes.push("optional".into());
         let v = VulnInfo {
             id: "GHSA-1".into(),
             aliases: vec!["CVE-2024-1".into()],
@@ -432,6 +437,8 @@ mod tests {
         let j: Value = serde_json::from_str(&json(&ctx)).unwrap();
         assert_eq!(j["summary"]["failing"], 1);
         assert_eq!(j["findings"][0]["component"]["name"], "express");
+        assert_eq!(j["findings"][0]["component"]["scope"], "dev");
+        assert_eq!(j["findings"][0]["component"]["optional"], true);
         assert_eq!(j["findings"][0]["matchedRules"][0], "high");
         assert_eq!(j["components"][0]["check"]["vulnerabilities"][0]["id"], "GHSA-1");
     }
