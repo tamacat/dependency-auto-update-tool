@@ -1,9 +1,12 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { message } from '@tauri-apps/plugin-dialog';
+  import Alert from '@tamacat/svelte-ui/Alert.svelte';
+  import Badge from '@tamacat/svelte-ui/Badge.svelte';
+  import SeverityBadge from './SeverityBadge.svelte';
   import * as api from './api';
   import { openExternal } from './external';
-  import { date, displayName, percent, severityLabel, updateLabel } from './format';
+  import { date, displayName, percent, severityLabel, updateLabel, updateTone } from './format';
   import { t, type MessageKey } from './i18n';
   import type {
     CheckOptions,
@@ -312,8 +315,8 @@
       <dd class="mono">
         {c.version ?? '—'}
         {#if v?.currentPublishedAt}<span class="muted">({date(v.currentPublishedAt)})</span>{/if}
-        {#if currentJava}<span class="pill none">Java {currentJava}</span>{/if}
-        {#if currentRuntime?.constraint}<span class="pill {currentRuntime.targetOk === false ? 'danger' : 'none'}" title={runtimeTitle(currentRuntime)}>{runtimeLabel} {currentRuntime.constraint}</span>{/if}
+        {#if currentJava}<Badge>Java {currentJava}</Badge>{/if}
+        {#if currentRuntime?.constraint}<span title={runtimeTitle(currentRuntime)}><Badge tone={currentRuntime.targetOk === false ? 'bad' : 'muted'}>{runtimeLabel} {currentRuntime.constraint}</Badge></span>{/if}
       </dd>
       <dt>{t('detail.ecosystem')}</dt>
       <dd>{c.ecosystem}{c.scope ? ` / ${c.scope}` : ''}{c.direct === true ? ` / ${t('detail.direct')}` : c.direct === false ? ` / ${t('detail.transitive')}` : ''}</dd>
@@ -341,7 +344,7 @@
           <dt>{t('col.latestOverall')}</dt>
           <dd class="mono">
             {v.latest ?? '—'} {#if v.latestPublishedAt}<span class="muted">({date(v.latestPublishedAt)})</span>{/if}
-            <span class="pill {v.updateKind}">{updateLabel(v.updateKind)}</span>
+            <Badge tone={updateTone(v.updateKind)}>{updateLabel(v.updateKind)}</Badge>
           </dd>
           <dt>{t('col.lastRelease')}</dt>
           <dd class:warn={v.stale}>{date(v.lastReleaseAt) || '—'} {#if v.stale}({t('cards.stale')}){/if}</dd>
@@ -378,13 +381,13 @@
               {#each v.series as s (s.series)}
                 {@const j = java[s.latest]}
                 <tr class:current-row={s.isCurrent}>
-                  <td class="mono">{s.series}{#if s.isCurrent} <span class="tag">{t('common.current')}</span>{/if}</td>
+                  <td class="mono">{s.series}{#if s.isCurrent} <Badge>{t('common.current')}</Badge>{/if}</td>
                   <td class="mono">{s.latest}</td>
                   <td>{date(s.publishedAt)}</td>
                   {#if c.ecosystem === 'maven'}
                     <td class="java-cell" class:warn={needsNewerJava(j?.java)} class:danger={javaTargetBad(j?.java)} title={j ? [javaTargetBad(j.java) ? t('detail.javaTargetBad', { version: options.runtimeTargets.java }) : '', originTitle(j)].filter(Boolean).join('\n') : ''}>
                       {#if j?.java}Java {j.java}{#if needsNewerJava(j.java)} ↑{/if}{:else if j}<span class="muted small">{t('common.unknown')}</span>{:else if javaLoading}…{/if}
-                      {#if j && originBadge(j)}<span class="origin">{originBadge(j)}</span>{/if}
+                      {#if j && originBadge(j)}<Badge>{originBadge(j)}</Badge>{/if}
                       <button class="link edit" title={t('detail.registerJavaTitle')} onclick={() => startManual(s.latest, s.series, j?.java ?? null)}>✎</button>
                     </td>
                   {/if}
@@ -402,11 +405,11 @@
           {#if manual}
             <form class="manual" onsubmit={(e) => { e.preventDefault(); saveManual(c); }}>
               <div class="small"><b>{t('detail.registerJava')}</b> {t('detail.registerJavaNote')}</div>
-              <label class="small"><input type="radio" bind:group={manual.scope} value="version" /> {t('detail.scopeVersion', { name: c.name, version: manual.version })}</label>
-              <label class="small"><input type="radio" bind:group={manual.scope} value="series" /> {t('detail.scopeSeries', { name: c.name, series: manual.series })}</label>
-              <label class="small"><input type="radio" bind:group={manual.scope} value="group" /> {t('detail.scopeGroup', { group: c.group ?? '', series: manual.series })}</label>
+              <label class="check small"><input type="radio" bind:group={manual.scope} value="version" /> {t('detail.scopeVersion', { name: c.name, version: manual.version })}</label>
+              <label class="check small"><input type="radio" bind:group={manual.scope} value="series" /> {t('detail.scopeSeries', { name: c.name, series: manual.series })}</label>
+              <label class="check small"><input type="radio" bind:group={manual.scope} value="group" /> {t('detail.scopeGroup', { group: c.group ?? '', series: manual.series })}</label>
               <div class="row">
-                <label class="small">Java <input bind:value={manual.java} size="4" placeholder="11" /></label>
+                <label class="check small">Java <input bind:value={manual.java} size="4" placeholder="11" /></label>
                 <input class="grow" bind:value={manual.note} placeholder={t('detail.notePlaceholder')} />
               </div>
               <div class="row">
@@ -422,7 +425,7 @@
 
       <h3>{t('col.vulns')} ({row.result.vulnerabilities.length})</h3>
       {#if row.result.vulnerabilities.some((x) => x.malicious)}
-        <p class="alert">{t('detail.maliciousNote')}</p>
+        <Alert tone="bad">{t('detail.maliciousNote')}</Alert>
       {/if}
       {#if row.result.fix}
         {@const fix = row.result.fix}
@@ -486,12 +489,12 @@
         {@const cve = vuln.aliases.find((a) => a.startsWith('CVE-')) ?? (vuln.id.startsWith('CVE-') ? vuln.id : undefined)}
         <div class="vuln">
           <div>
-            {#if vuln.malicious}<span class="pill sev-critical">{t('detail.malicious')}</span>{/if}
+            {#if vuln.malicious}<SeverityBadge severity="critical">{t('detail.malicious')}</SeverityBadge>{/if}
             {#if vuln.kev}
               {@const kev = vuln.kev}
-              <button class="pill sev-critical kev" title={kevTitle(kev)} onclick={() => openExternal(kevUrl(kev.cve))}>KEV{kev.ransomware ? ' ⚠' : ''}</button>
+              <button class="kev" title={kevTitle(kev)} onclick={() => openExternal(kevUrl(kev.cve))}><SeverityBadge severity="critical">KEV{kev.ransomware ? ' ⚠' : ''}</SeverityBadge></button>
             {/if}
-            <span class="pill sev-{vuln.severity}">{severityLabel(vuln.severity)}{vuln.score != null ? ` ${vuln.score.toFixed(1)}` : ''}</span>
+            <SeverityBadge severity={vuln.severity}>{severityLabel(vuln.severity)}{vuln.score != null ? ` ${vuln.score.toFixed(1)}` : ''}</SeverityBadge>
             <button class="link mono" onclick={() => openExternal(vuln.url)}>{vuln.id}</button>
             {#if cve}<span class="mono muted">{cve}</span>{/if}
             {#if vuln.epss}
@@ -530,7 +533,7 @@
             <tbody>
               {#each eol.cycles as cy (cy.name)}
                 <tr class:current-row={cy.isCurrent}>
-                  <td class="mono">{cy.name}{#if cy.isCurrent} <span class="tag">{t('common.current')}</span>{/if}</td>
+                  <td class="mono">{cy.name}{#if cy.isCurrent} <Badge>{t('common.current')}</Badge>{/if}</td>
                   <td class:warn={cy.status === 'eol'}>
                     {cy.status === 'eol' ? t('detail.cycleEnded', { date: date(cy.eolFrom) }) : cy.eolFrom ? t('detail.cycleUntil', { date: date(cy.eolFrom) }) : t('common.supported')}
                   </td>

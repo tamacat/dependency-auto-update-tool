@@ -33,7 +33,9 @@ const npmSections = bundled.map((name) => {
   const meta = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   const licenseFiles = readdirSync(dir).filter((f) => /^(LICEN[CS]E|COPYING)/i.test(f)).sort();
   if (licenseFiles.length === 0) throw new Error(`${name} にライセンスファイルがありません`);
-  const texts = licenseFiles.map((f) => `[${f}]\n\n${readFileSync(join(dir, f), 'utf8').trim()}`);
+  // Apache-2.0 は、NOTICE があればその内容も伝えることを求めている
+  const noticeFiles = readdirSync(dir).filter((f) => /^NOTICE/i.test(f)).sort();
+  const texts = [...licenseFiles, ...noticeFiles].map((f) => `[${f}]\n\n${readFileSync(join(dir, f), 'utf8').trim()}`);
   const repo = typeof meta.repository === 'string' ? meta.repository : meta.repository?.url;
   return [
     '-'.repeat(80),

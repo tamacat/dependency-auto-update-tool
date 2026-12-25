@@ -1,119 +1,38 @@
+/*
+ * この画面だけのスタイル。色・文字・余白の変数と、ボタンや入力欄などの基本の見た目は
+ * @tamacat/svelte-ui の tokens.css にある（main.ts で先に読み込む）。
+ */
 :root {
-  /* 設定画面の「文字サイズ」で変わる倍率 */
+  /* 設定画面の「文字サイズ」で変わる倍率。tokens.css の文字サイズに掛ける */
   --font-scale: 1;
-  --bg: #f7f7f8;
-  --surface: #ffffff;
-  --border: #dcdce0;
-  --text: #1d1d22;
-  --muted: #6b6b76;
-  --accent: #2f6fde;
-  --accent-text: #ffffff;
-  --selected: #e7effd;
-  --danger: #c62828;
-  --danger-bg: #fdecea;
-  --warn: #a15c00;
-  --warn-bg: #fff4e0;
-  --ok: #2e7d32;
-  --info-bg: #eef3fb;
-  --critical: #8e0000;
-  --high: #c62828;
-  --medium: #c77700;
-  --low: #5f7d95;
-  color-scheme: light;
+  --fs: calc(13px * var(--font-scale));
+  --fs-s: calc(12px * var(--font-scale));
+  --fs-l: calc(15px * var(--font-scale));
+  --fs-xl: calc(19px * var(--font-scale));
+  --fs-xs: calc(11px * var(--font-scale));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #18181b;
-    --surface: #222226;
-    --border: #3a3a40;
-    --text: #e8e8ec;
-    --muted: #9a9aa6;
-    --accent: #6b9cf5;
-    --accent-text: #0e0e10;
-    --selected: #2a3550;
-    --danger: #ff7b72;
-    --danger-bg: #3d1f1f;
-    --warn: #f0b552;
-    --warn-bg: #3a2d14;
-    --ok: #7bd389;
-    --info-bg: #23293a;
-    --critical: #ff5a5a;
-    --high: #ff7b72;
-    --medium: #f0b552;
-    --low: #9db4c8;
-    color-scheme: dark;
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font: calc(13px * var(--font-scale))/1.5 system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-}
-
-#app {
-  height: 100%;
-}
-
-button {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 12px;
-  cursor: pointer;
-}
-button:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-button.primary {
-  background: var(--accent);
-  color: var(--accent-text);
-  border-color: var(--accent);
-}
-button.link {
+button.link,
+button.link:hover:not(:disabled) {
+  display: inline;
   border: none;
   background: none;
   padding: 0;
   color: var(--accent);
+  text-align: start;
   text-decoration: underline;
+  white-space: normal;
+}
+button.link.warn {
+  color: var(--warn);
 }
 
-input[type='search'],
-input[type='number'],
-select {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 8px;
-}
 input[type='number'] {
   width: 4em;
 }
 
-.muted {
-  color: var(--muted);
-}
-.small {
-  font-size: calc(12px * var(--font-scale));
-}
 .mono {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-family: var(--mono);
 }
 .break {
   word-break: break-all;
@@ -126,6 +45,18 @@ input[type='number'] {
 }
 .warn {
   color: var(--warn);
+}
+.grow {
+  flex: 1;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 選択中の行の背景は淡いラベルとほぼ同じ色なので、縁を付けて埋もれないようにする */
+:is(.selected, .current-row) .badge {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 /* レイアウト */
@@ -145,8 +76,7 @@ input[type='number'] {
   border-bottom: 1px solid var(--border);
 }
 .toolbar h1 {
-  font-size: calc(15px * var(--font-scale));
-  margin: 0;
+  font-size: var(--fs-l);
 }
 .actions {
   display: flex;
@@ -154,25 +84,32 @@ input[type='number'] {
   gap: 6px;
 }
 
-.status {
+.busy-bar {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 6px 16px;
   background: var(--info-bg);
 }
-.status progress {
+.busy-bar progress {
   width: 240px;
+  accent-color: var(--accent);
+}
+.traffic {
+  margin-left: auto;
 }
 
-.banner.error {
+.banner {
+  padding: 8px 16px 0;
+}
+.banner-body {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  padding: 8px 16px;
-  background: var(--danger-bg);
-  color: var(--danger);
+}
+.banner-body button {
+  flex: none;
 }
 .banner pre {
   margin: 0;
@@ -190,16 +127,20 @@ input[type='number'] {
   justify-content: center;
   gap: 8px;
   margin: 24px;
-  border: 2px dashed var(--border);
+  border: 2px dashed var(--border-strong);
   border-radius: 12px;
 }
 .empty .big {
-  font-size: calc(16px * var(--font-scale));
+  font-size: var(--fs-l);
   margin: 0;
 }
 
 .source {
   padding: 8px 16px 0;
+}
+.source button,
+.detail button {
+  white-space: normal;
 }
 .related {
   display: flex;
@@ -210,21 +151,7 @@ input[type='number'] {
 }
 .source .path {
   margin-left: 8px;
-  font-size: calc(12px * var(--font-scale));
-}
-
-.tag {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 0 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: calc(11px * var(--font-scale));
-  color: var(--muted);
-}
-.tag.subtle {
-  border: none;
-  background: var(--bg);
+  font-size: var(--fs-s);
 }
 
 .cards {
@@ -233,36 +160,35 @@ input[type='number'] {
   gap: 8px;
   padding: 8px 16px;
 }
-.card {
-  display: flex;
+.cards .card {
   flex-direction: column;
   align-items: flex-start;
+  gap: 0;
   min-width: 120px;
   padding: 6px 12px;
-  text-align: left;
 }
 .card .label {
-  font-size: calc(12px * var(--font-scale));
-  color: var(--muted);
+  font-size: var(--fs-s);
+  color: var(--fg-3);
 }
 .card .value {
-  font-size: calc(20px * var(--font-scale));
+  font-size: var(--fs-xl);
   font-weight: 600;
 }
 .card .sub {
-  font-size: calc(11px * var(--font-scale));
-  color: var(--muted);
+  font-size: var(--fs-xs);
+  color: var(--fg-3);
 }
 .card.tone-danger:not(.zero) .value {
-  color: var(--danger);
+  color: var(--bad);
 }
 .card.tone-warn:not(.zero) .value {
   color: var(--warn);
 }
 .card.tone-muted .value {
-  color: var(--muted);
+  color: var(--fg-3);
 }
-.card.active {
+.cards .card.active {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
@@ -284,15 +210,15 @@ input[type='number'] {
   border-bottom: 1px solid var(--border);
 }
 .tabs button {
-  border: none;
-  border-bottom: 2px solid transparent;
+  border-width: 0 0 2px;
   border-radius: 0;
-  background: none;
+  color: var(--fg-2);
   padding: 6px 14px;
+  font-weight: 600;
 }
 .tabs button.active {
-  border-bottom-color: var(--accent);
-  font-weight: 600;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .single {
@@ -312,50 +238,52 @@ input[type='number'] {
 /* 一覧 */
 .table-wrap {
   overflow: auto;
-  outline: none;
+  background: var(--surface);
 }
-table {
+.table-wrap:focus-visible {
+  outline-offset: -2px;
+}
+.table-wrap table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
-thead th {
+.table-wrap th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface);
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border);
-  text-align: left;
+  text-align: start;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--fg-2);
+  white-space: nowrap;
   padding: 0;
 }
-.th {
+.table-wrap .th {
   width: 100%;
-  border: none;
   border-radius: 0;
-  background: none;
-  text-align: left;
-  font-weight: 600;
+  color: inherit;
+  font-weight: inherit;
+  gap: 2px;
   padding: 6px 8px;
 }
-.arrow {
-  margin-left: 4px;
-  font-size: calc(10px * var(--font-scale));
-}
-tbody tr {
+.table-wrap tbody tr {
   cursor: pointer;
-  border-bottom: 1px solid var(--border);
 }
-tbody tr:hover {
-  background: var(--surface);
+.table-wrap tbody tr:hover {
+  background: var(--surface-2);
 }
-tbody tr.selected {
-  background: var(--selected);
+.table-wrap tbody tr.selected {
+  background: var(--accent-bg);
 }
-td {
+.table-wrap td {
   padding: 4px 8px;
   white-space: nowrap;
-  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
 }
-td.name {
+.table-wrap td.name {
   white-space: normal;
   word-break: break-all;
   /* 文字を大きくしても名前が細切れにならないよう幅を確保する（足りなければ横スクロール） */
@@ -364,45 +292,9 @@ td.name {
 .eco {
   display: inline-block;
   min-width: 44px;
-  font-size: calc(10px * var(--font-scale));
-  color: var(--muted);
+  font-size: var(--fs-xs);
+  color: var(--fg-3);
   text-transform: uppercase;
-}
-
-.pill {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 10px;
-  font-size: calc(11px * var(--font-scale));
-  font-weight: 600;
-  margin-left: 4px;
-  border: 1px solid currentColor;
-}
-.pill.major,
-.pill.danger {
-  color: var(--danger);
-}
-.pill.minor,
-.pill.patch {
-  color: var(--warn);
-}
-.pill.none,
-.pill.unknown {
-  color: var(--muted);
-}
-.pill.sev-critical {
-  color: var(--critical);
-  background: var(--danger-bg);
-}
-.pill.sev-high {
-  color: var(--high);
-}
-.pill.sev-medium {
-  color: var(--medium);
-}
-.pill.sev-low,
-.pill.sev-unknown {
-  color: var(--low);
 }
 
 /* 詳細 */
@@ -413,26 +305,27 @@ td.name {
   background: var(--surface);
 }
 .detail h2 {
-  margin: 0;
-  font-size: calc(16px * var(--font-scale));
   word-break: break-all;
 }
 .detail h3 {
   margin: 16px 0 6px;
-  font-size: calc(13px * var(--font-scale));
   border-bottom: 1px solid var(--border);
   padding-bottom: 2px;
 }
-dl {
+.detail h4 {
+  margin: 12px 0 2px;
+  font-size: var(--fs-s);
+}
+.detail dl {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 2px 12px;
   margin: 8px 0;
 }
-dt {
-  color: var(--muted);
+.detail dt {
+  color: var(--fg-3);
 }
-dd {
+.detail dd {
   margin: 0;
 }
 .notes,
@@ -444,22 +337,15 @@ dd {
   padding: 6px 0;
   border-bottom: 1px dashed var(--border);
 }
-.vuln .pill {
-  margin: 0 6px 0 0;
-}
 /* KEV の印は CISA の一覧を開くボタンにもなっている */
-button.pill {
-  font-family: inherit;
-  line-height: inherit;
-  background: none;
-  cursor: pointer;
-}
-button.pill.sev-critical {
-  background: var(--danger-bg);
+button.kev {
+  border: none;
+  border-radius: 999px;
+  padding: 0;
 }
 .epss {
   margin-left: 6px;
-  color: var(--muted);
+  color: var(--fg-3);
 }
 .epss.warn {
   color: var(--warn);
@@ -478,13 +364,55 @@ button.pill.sev-critical {
   margin: 0;
   padding-left: 18px;
 }
-.alert {
-  margin: 6px 0;
-  padding: 6px 8px;
-  border: 1px solid var(--danger);
-  border-radius: 6px;
-  background: var(--danger-bg);
-  color: var(--danger);
+
+/* 詳細ペインの小さな表 */
+table.compact {
+  width: 100%;
+  margin: 4px 0 8px;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+}
+.compact th {
+  padding: 2px 6px;
+  text-align: start;
+  font-weight: 600;
+  color: var(--fg-3);
+}
+.compact td {
+  padding: 2px 6px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+/* 最後の列（要件・メモなど）だけ折り返す */
+.compact td:last-child {
+  white-space: normal;
+}
+.compact .badge {
+  margin-left: 4px;
+}
+.compact .current-row td {
+  background: var(--accent-bg);
+}
+/* 設定した実行環境では動かない版 */
+td.danger {
+  color: var(--bad);
+  font-weight: 600;
+}
+.java-cell .edit {
+  text-decoration: none;
+  opacity: 0.6;
+}
+.java-cell .edit:hover {
+  opacity: 1;
+}
+form.manual {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 8px;
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
 }
 
 /* 設定ダイアログ（画面の高さに収め、見出しとボタン行を固定して本文だけスクロールする） */
@@ -496,7 +424,8 @@ dialog.settings {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
-  color: var(--text);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
 dialog.settings[open] {
@@ -504,7 +433,7 @@ dialog.settings[open] {
   flex-direction: column;
 }
 dialog.settings::backdrop {
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(10 15 25 / 45%);
 }
 .dialog-head {
   display: flex;
@@ -513,22 +442,18 @@ dialog.settings::backdrop {
   padding: 10px 16px;
   border-bottom: 1px solid var(--border);
 }
-.dialog-head h2 {
-  margin: 0;
-  font-size: calc(16px * var(--font-scale));
-}
-button.icon {
-  border: none;
-  background: none;
-  font-size: calc(20px * var(--font-scale));
-  line-height: 1;
-  padding: 2px 8px;
-}
 .dialog-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
   padding: 12px 16px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
 }
 fieldset {
   border: 1px solid var(--border);
@@ -538,6 +463,9 @@ fieldset {
   flex-direction: column;
   gap: 6px;
   align-items: flex-start;
+}
+legend {
+  font-weight: 600;
 }
 .form-grid {
   display: grid;
@@ -549,77 +477,50 @@ fieldset {
 .tz {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
 }
 .tz input:not([type='radio']) {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 6px;
-  margin-left: 4px;
   width: 14em;
 }
-.runtimes input {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 6px;
-}
-/* 設定した実行環境では動かない版 */
-td.danger {
-  color: var(--danger);
-  font-weight: 600;
-}
 .tz input[aria-invalid='true'] {
-  border-color: var(--danger);
+  border-color: var(--bad);
 }
-.dialog-actions {
+/* データソース一覧 */
+label.source {
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-start;
   gap: 8px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--border);
+  padding: 4px 0;
 }
-
-.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+label.source > input {
+  margin-top: 4px;
 }
-.traffic {
-  margin-left: auto;
+label.source > span {
+  display: flex;
+  flex-direction: column;
 }
-
-/* 小さな表（詳細ペイン・通信ログの集計） */
-table.compact {
+/* 通信項目 */
+.network-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
   width: 100%;
-  margin: 4px 0 8px;
-  font-size: calc(12px * var(--font-scale));
 }
-table.compact th {
-  position: static;
-  padding: 2px 6px;
-  font-weight: 600;
-  color: var(--muted);
+.network-grid input[type='number'] {
+  width: 6em;
 }
-table.compact td {
-  padding: 2px 6px;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--border);
+/* 第三者ライセンスの表示 */
+dialog.notices {
+  width: 900px;
 }
-/* 最後の列（要件・メモなど）だけ折り返す */
-table.compact td:last-child {
-  white-space: normal;
-}
-tr.current-row td {
-  background: var(--selected);
-}
-.detail h4 {
-  margin: 12px 0 2px;
-  font-size: calc(12px * var(--font-scale));
+.notices-text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
 }
 
 /* ツリー */
@@ -627,6 +528,7 @@ tr.current-row td {
   overflow: auto;
   display: flex;
   flex-direction: column;
+  background: var(--surface);
 }
 .tree-actions {
   display: flex;
@@ -635,7 +537,7 @@ tr.current-row td {
   padding: 6px 8px;
   position: sticky;
   top: 0;
-  background: var(--bg);
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   z-index: 1;
 }
@@ -646,28 +548,22 @@ tr.current-row td {
   padding: 2px 8px 2px 6px;
   cursor: pointer;
   white-space: nowrap;
-  border-bottom: 1px solid transparent;
 }
 .tree-row:hover {
-  background: var(--surface);
+  background: var(--surface-2);
 }
 .tree-row.selected {
-  background: var(--selected);
+  background: var(--accent-bg);
 }
 .tree-row.dim {
   opacity: 0.55;
 }
-.tree-row .pill {
-  margin-left: 0;
-}
 .twisty {
-  display: inline-block;
+  flex: none;
   width: 18px;
   padding: 0;
-  border: none;
-  background: none;
-  text-align: center;
-  color: var(--muted);
+  justify-content: center;
+  color: var(--fg-3);
 }
 .tree-name {
   overflow: hidden;
@@ -684,6 +580,14 @@ tr.current-row td {
 .log-summary {
   padding: 8px 16px;
 }
+/* 下のログ一覧の高さを確保するため、集計表の行間を詰める */
+.log-sources {
+  --pad: 1px;
+}
+/* 説明の列だけを折り返し、ホスト名や件数は途中で切らない */
+.log-sources td {
+  white-space: nowrap;
+}
 .log-summary p {
   margin: 0 0 6px;
 }
@@ -692,6 +596,7 @@ tr.current-row td {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  margin-top: 8px;
 }
 .log-view .filters {
   padding-top: 4px;
@@ -701,59 +606,18 @@ tr.current-row td {
   min-height: 0;
   border-top: 1px solid var(--border);
 }
+.log-table th {
+  padding: 6px 8px;
+}
 .log-table td {
   vertical-align: top;
 }
 .log-table tbody tr {
   cursor: default;
 }
-.log-url {
-  white-space: normal !important;
+.table-wrap td.log-url {
+  white-space: normal;
   word-break: break-all;
-}
-.outcome {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 4px;
-  font-size: calc(11px * var(--font-scale));
-  border: 1px solid var(--border);
-}
-.outcome.network {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.outcome.blocked,
-.outcome.error {
-  color: var(--danger);
-  border-color: var(--danger);
-}
-.outcome.cache,
-.outcome.info {
-  color: var(--muted);
-}
-
-/* 設定のデータソース一覧 */
-label.source {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 4px 0;
-}
-label.source > span {
-  display: flex;
-  flex-direction: column;
-}
-
-/* 設定の通信項目 */
-.network-grid {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 12px;
-  align-items: center;
-  width: 100%;
-}
-.network-grid input[type='number'] {
-  width: 6em;
 }
 
 /* Java 要件ナレッジ */
@@ -772,15 +636,6 @@ label.source > span {
 .knowledge-head p {
   margin: 0;
 }
-.row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.grow {
-  flex: 1;
-}
 .shared {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -796,63 +651,10 @@ form.draft {
   border: 1px solid var(--accent);
   border-radius: 8px;
 }
-form.draft label {
-  display: flex;
-  flex-direction: column;
-  font-size: calc(12px * var(--font-scale));
-  color: var(--muted);
-}
-form.draft input,
-form.manual input:not([type='radio']) {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 3px 6px;
-}
-.actions-cell {
-  white-space: nowrap;
+/* メモ欄がつぶれる幅になったら次の行に送る */
+form.draft .grow {
+  flex-basis: 16em;
 }
 .actions-cell .link + .link {
   margin-left: 8px;
-}
-
-/* 詳細ペインの Java 欄と手動登録 */
-.java-cell .origin {
-  margin-left: 4px;
-  padding: 0 4px;
-  border-radius: 3px;
-  font-size: calc(10px * var(--font-scale));
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-.java-cell .edit {
-  margin-left: 4px;
-  text-decoration: none;
-  opacity: 0.6;
-}
-.java-cell .edit:hover {
-  opacity: 1;
-}
-form.manual {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 4px 0 8px;
-  padding: 8px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-}
-
-/* 第三者ライセンスの表示 */
-dialog.notices {
-  width: 900px;
-}
-.notices-text {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: calc(11px * var(--font-scale));
 }

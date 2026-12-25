@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { date, displayName, is, severityLabel, severityRank, updateLabel } from './format';
+  import Badge from '@tamacat/svelte-ui/Badge.svelte';
+  import Icon from '@tamacat/svelte-ui/Icon.svelte';
+  import SeverityBadge from './SeverityBadge.svelte';
+  import { date, displayName, is, severityLabel, severityRank, updateLabel, updateTone } from './format';
   import { t } from './i18n';
   import type { Row, UpdateKind } from './types';
 
@@ -82,9 +85,9 @@
     <thead>
       <tr>
         {#each columns as col}
-          <th>
-            <button class="th" onclick={() => sortBy(col.key)}>
-              {col.label}{#if sortKey === col.key}<span class="arrow">{ascending ? '▲' : '▼'}</span>{/if}
+          <th aria-sort={sortKey === col.key ? (ascending ? 'ascending' : 'descending') : undefined}>
+            <button class="ghost th" onclick={() => sortBy(col.key)}>
+              {col.label}{#if sortKey === col.key}<Icon name={ascending ? 'up' : 'down'} />{/if}
             </button>
           </th>
         {/each}
@@ -99,8 +102,8 @@
           <td class="name">
             <span class="eco">{c.ecosystem}</span>
             <span title={c.purl ?? ''}>{c.group ? `${c.group}:` : ''}<b>{c.name}</b></span>
-            {#if c.direct === false}<span class="tag subtle">{t('table.transitive')}</span>{/if}
-            {#if c.scope && !['compile', 'required'].includes(c.scope)}<span class="tag subtle">{c.scope}</span>{/if}
+            {#if c.direct === false}<Badge>{t('table.transitive')}</Badge>{/if}
+            {#if c.scope && !['compile', 'required'].includes(c.scope)}<Badge>{c.scope}</Badge>{/if}
           </td>
           <td class="mono">{c.version ?? '—'}</td>
           <td>
@@ -118,18 +121,18 @@
                 <span class="ok">{t('common.latest')}</span>
               {:else}
                 <span class="mono">{v.latest ?? '—'}</span>
-                <span class="pill {v.updateKind}">{updateLabel(v.updateKind)}</span>
+                <Badge tone={updateTone(v.updateKind)}>{updateLabel(v.updateKind)}</Badge>
               {/if}
-              {#if v.deprecated}<span class="pill danger" title={v.deprecated}>{t('cards.deprecated')}</span>{/if}
+              {#if v.deprecated}<span title={v.deprecated}><Badge tone="bad">{t('cards.deprecated')}</Badge></span>{/if}
             {:else if r.result?.errors.length}
               <span class="muted" title={r.result.errors.join('\n')}>{t('cards.notFound')}</span>
             {/if}
           </td>
           <td>
             {#if r.maxSeverity}
-              {#if is.malicious(r)}<span class="pill sev-critical" title={t('table.maliciousTitle')}>MAL</span>{/if}
-              {#if is.exploited(r)}<span class="pill sev-critical" title={t('table.kevTitle')}>KEV</span>{/if}
-              <span class="pill sev-{r.maxSeverity}">{severityLabel(r.maxSeverity)}</span>
+              {#if is.malicious(r)}<SeverityBadge severity="critical" title={t('table.maliciousTitle')}>MAL</SeverityBadge>{/if}
+              {#if is.exploited(r)}<SeverityBadge severity="critical" title={t('table.kevTitle')}>KEV</SeverityBadge>{/if}
+              <SeverityBadge severity={r.maxSeverity}>{severityLabel(r.maxSeverity)}</SeverityBadge>
               <span class="muted">{t('common.count', { n: r.result?.vulnerabilities.length ?? 0 })}</span>
             {:else if r.result}
               <span class="ok">{t('common.none')}</span>
@@ -138,7 +141,7 @@
           <td>
             {#if eol}
               {#if eol.status === 'eol'}
-                <span class="pill danger">EOL {date(eol.eolFrom)}</span>
+                <Badge tone="bad">EOL {date(eol.eolFrom)}</Badge>
               {:else if eol.status === 'supported'}
                 <span class="ok">{t('common.supported')}</span>
               {:else}

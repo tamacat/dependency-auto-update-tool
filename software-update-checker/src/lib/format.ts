@@ -35,6 +35,8 @@ const PHASE_KEY: Record<string, MessageKey> = {
 
 export const severityLabel = (s: Severity) => t(SEVERITY_KEY[s]);
 export const updateLabel = (k: UpdateKind) => t(UPDATE_KEY[k]);
+/** 更新の種類を示すラベル（Badge）の色 */
+export const updateTone = (k: UpdateKind) => (k === 'major' ? 'bad' : k === 'minor' || k === 'patch' ? 'warn' : 'muted');
 export const phaseLabel = (p: string) => (PHASE_KEY[p] ? t(PHASE_KEY[p]) : p);
 
 export function displayName(c: Component): string {

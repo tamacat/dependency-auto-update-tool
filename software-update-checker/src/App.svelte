@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { open, ask, message } from '@tauri-apps/plugin-dialog';
   import { getCurrentWebview } from '@tauri-apps/api/webview';
+  import Alert from '@tamacat/svelte-ui/Alert.svelte';
+  import Badge from '@tamacat/svelte-ui/Badge.svelte';
   import * as api from './lib/api';
   import { toCsv, toJson } from './lib/export';
   import { displayName, is, maxSeverity, phaseLabel } from './lib/format';
@@ -274,7 +276,7 @@
   </header>
 
   {#if busy}
-    <div class="status">
+    <div class="busy-bar">
       <span>{progress ? phaseLabel(progress.phase) : busy}</span>
       {#if progress && progress.total > 0}
         <progress max={progress.total} value={progress.done}></progress>
@@ -290,9 +292,13 @@
   {/if}
 
   {#if error}
-    <div class="banner error">
-      <pre>{error}</pre>
-      <button class="link" onclick={() => (error = null)}>{t('common.close')}</button>
+    <div class="banner">
+      <Alert tone="bad">
+        <div class="banner-body">
+          <pre>{error}</pre>
+          <button class="link" onclick={() => (error = null)}>{t('common.close')}</button>
+        </div>
+      </Alert>
     </div>
   {/if}
 
@@ -300,8 +306,8 @@
     <section class="source">
       <div>
         <strong>{source.projectName ?? t('source.unnamed')}</strong>
-        <span class="tag">{source.format}</span>
-        <span class="tag">{source.includesTransitive ? t('source.transitive') : t('source.directOnly')}</span>
+        <Badge>{source.format}</Badge>
+        <Badge>{source.includesTransitive ? t('source.transitive') : t('source.directOnly')}</Badge>
         <span class="muted path">{source.sourcePath}</span>
       </div>
       {#each source.warnings as w}
@@ -323,18 +329,18 @@
       <SummaryCards {rows} checked={results.size > 0} active={filter} onSelect={(f) => (filter = f)} />
       <div class="filters">
         <input type="search" placeholder={t('filter.search')} bind:value={query} />
-        <label><input type="checkbox" bind:checked={directOnly} /> {t('filter.directOnly')}</label>
-        <label><input type="checkbox" bind:checked={hideTest} /> {t('filter.hideTest')}</label>
+        <label class="check"><input type="checkbox" bind:checked={directOnly} /> {t('filter.directOnly')}</label>
+        <label class="check"><input type="checkbox" bind:checked={hideTest} /> {t('filter.hideTest')}</label>
         <span class="muted">{t('filter.count', { shown: visibleRows.length, total: rows.length })}</span>
       </div>
     {/if}
   {/if}
 
   <nav class="tabs" aria-label={t('tabs.label')}>
-    <button class:active={view === 'list'} onclick={() => (view = 'list')}>{t('tabs.list')}</button>
-    <button class:active={view === 'tree'} onclick={() => (view = 'tree')}>{t('tabs.tree')}</button>
-    <button class:active={view === 'java'} onclick={() => (view = 'java')}>{t('tabs.java')}</button>
-    <button class:active={view === 'log'} onclick={() => (view = 'log')}>
+    <button class="ghost" class:active={view === 'list'} onclick={() => (view = 'list')}>{t('tabs.list')}</button>
+    <button class="ghost" class:active={view === 'tree'} onclick={() => (view = 'tree')}>{t('tabs.tree')}</button>
+    <button class="ghost" class:active={view === 'java'} onclick={() => (view = 'java')}>{t('tabs.java')}</button>
+    <button class="ghost" class:active={view === 'log'} onclick={() => (view = 'log')}>
       {t('tabs.log')} <span class="muted small">{logEntries.filter((e) => e.kind !== 'app').length}</span>
     </button>
   </nav>
