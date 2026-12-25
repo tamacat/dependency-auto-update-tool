@@ -13,6 +13,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@tamacat/svelte-ui": "https://github.com/tamacat/tamacat-svelte-ui/releases/download/v0.1.0/tamacat-svelte-ui-0.1.0.tgz",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3"

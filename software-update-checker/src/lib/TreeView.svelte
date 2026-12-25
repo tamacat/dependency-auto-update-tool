@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { date, severityLabel, updateLabel } from './format';
+  import Badge from '@tamacat/svelte-ui/Badge.svelte';
+  import Icon from '@tamacat/svelte-ui/Icon.svelte';
+  import SeverityBadge from './SeverityBadge.svelte';
+  import { date, severityLabel, updateLabel, updateTone } from './format';
   import { t } from './i18n';
   import type { Row } from './types';
 
@@ -124,21 +127,21 @@
         onkeydown={(e) => e.key === 'Enter' && onSelect(id)}
       >
         {#if children.length > 0 && !cycle}
-          <button class="twisty" aria-label={open ? t('tree.collapse') : t('tree.expand')} onclick={(e) => { e.stopPropagation(); toggle(path, depth); }}>
-            {open ? '▾' : '▸'}
+          <button class="ghost twisty" aria-label={open ? t('tree.collapse') : t('tree.expand')} onclick={(e) => { e.stopPropagation(); toggle(path, depth); }}>
+            <Icon name={open ? 'down' : 'right'} />
           </button>
         {:else}
           <span class="twisty"></span>
         {/if}
         <span class="tree-name">{c.group ? `${c.group}:` : ''}<b>{c.name}</b></span>
         <span class="mono">{c.version ?? '—'}</span>
-        {#if c.scope && !['compile', 'required'].includes(c.scope)}<span class="tag subtle">{c.scope}</span>{/if}
-        {#if r.maxSeverity}<span class="pill sev-{r.maxSeverity}">{severityLabel(r.maxSeverity)} {r.result?.vulnerabilities.length}</span>{/if}
+        {#if c.scope && !['compile', 'required'].includes(c.scope)}<Badge>{c.scope}</Badge>{/if}
+        {#if r.maxSeverity}<SeverityBadge severity={r.maxSeverity}>{severityLabel(r.maxSeverity)} {r.result?.vulnerabilities.length}</SeverityBadge>{/if}
         {#if v && v.updateKind !== 'none' && v.updateKind !== 'unknown'}
-          <span class="pill {v.updateKind}" title={`${t('common.latest')} ${v.latest}`}>{updateLabel(v.updateKind)}</span>
+          <span title={`${t('common.latest')} ${v.latest}`}><Badge tone={updateTone(v.updateKind)}>{updateLabel(v.updateKind)}</Badge></span>
         {/if}
-        {#if r.result?.eol?.status === 'eol'}<span class="pill danger">EOL {date(r.result.eol.eolFrom)}</span>{/if}
-        {#if v?.stale}<span class="pill minor">{t('cards.stale')}</span>{/if}
+        {#if r.result?.eol?.status === 'eol'}<Badge tone="bad">EOL {date(r.result.eol.eolFrom)}</Badge>{/if}
+        {#if v?.stale}<Badge tone="warn">{t('cards.stale')}</Badge>{/if}
         {#if cycle}<span class="muted small">{t('tree.cycle')}</span>{/if}
         {#if !open && children.length > 0 && !cycle}<span class="muted small">{children.length}</span>{/if}
       </div>

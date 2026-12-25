@@ -1,6 +1,8 @@
 <script lang="ts">
   import { open, message, ask } from '@tauri-apps/plugin-dialog';
   import { openPath } from '@tauri-apps/plugin-opener';
+  import Badge from '@tamacat/svelte-ui/Badge.svelte';
+  import Field from '@tamacat/svelte-ui/Field.svelte';
   import * as api from './api';
   import { t } from './i18n';
   import { date } from './format';
@@ -173,7 +175,7 @@
       <button class="primary" onclick={startNew}>{t('kb.registerManual')}</button>
       <button onclick={importFile}>{t('kb.import')}</button>
       <button onclick={exportFile}>{t('kb.export')}</button>
-      <label class="small"><input type="checkbox" bind:checked={includeDetectedOnExport} /> {t('kb.includeDetected')}</label>
+      <label class="check small"><input type="checkbox" bind:checked={includeDetectedOnExport} /> {t('kb.includeDetected')}</label>
     </div>
 
     <div class="shared">
@@ -195,21 +197,20 @@
 
   {#if draft}
     <form class="draft" onsubmit={(e) => { e.preventDefault(); saveDraft(); }}>
-      <label>groupId <input required bind:value={draft.group} placeholder="ch.qos.logback" /></label>
-      <label>artifactId <input bind:value={draft.artifact} placeholder={t('kb.artifactPlaceholder')} /></label>
-      <label>
-        {t('kb.range')}
+      <Field label="groupId"><input required bind:value={draft.group} placeholder="ch.qos.logback" /></Field>
+      <Field label="artifactId"><input bind:value={draft.artifact} placeholder={t('kb.artifactPlaceholder')} /></Field>
+      <Field label={t('kb.range')}>
         <select bind:value={draft.scope}>
           <option value="version">{t('common.version')}</option>
           <option value="series">{t('common.series')}</option>
           <option value="all">{t('common.allVersions')}</option>
         </select>
-      </label>
+      </Field>
       {#if draft.scope !== 'all'}
-        <label>{draft.scope === 'version' ? t('common.version') : t('common.series')} <input required bind:value={draft.value} placeholder={draft.scope === 'version' ? '1.4.14' : '1.4'} /></label>
+        <Field label={draft.scope === 'version' ? t('common.version') : t('common.series')}><input required bind:value={draft.value} placeholder={draft.scope === 'version' ? '1.4.14' : '1.4'} /></Field>
       {/if}
-      <label>{t('common.requiredJava')} <input bind:value={draft.java} placeholder="11" size="5" /></label>
-      <label class="grow">{t('common.note')} <input bind:value={draft.note} placeholder={t('kb.notePlaceholder')} /></label>
+      <Field label={t('common.requiredJava')}><input bind:value={draft.java} placeholder="11" size="5" /></Field>
+      <div class="grow"><Field label={t('common.note')}><input bind:value={draft.note} placeholder={t('kb.notePlaceholder')} /></Field></div>
       <button class="primary" type="submit">{draft.original ? t('common.update') : t('common.register')}</button>
       <button type="button" onclick={() => (draft = null)}>{t('common.cancel')}</button>
     </form>
@@ -239,7 +240,7 @@
             <td class="mono small break">{s.target}</td>
             <td class="mono small">{s.range}</td>
             <td>{r.java ? `Java ${r.java}` : '—'}</td>
-            <td>{#if r.source === 'manual'}<span class="pill minor">{t('common.manual')}</span>{:else}<span class="pill none">{t('common.jarDetected')}</span>{/if}</td>
+            <td>{#if r.source === 'manual'}<Badge tone="warn">{t('common.manual')}</Badge>{:else}<Badge>{t('common.jarDetected')}</Badge>{/if}</td>
             <td class="small" title={item.shared ?? ''}>{item.shared ? t('kb.sharedFrom', { file: fileName(item.shared) }) : t('kb.local')}</td>
             <td class="small" title={r.checkedAt ?? ''}>{date(r.checkedAt)}</td>
             <td class="small log-url">{r.note ?? ''}</td>

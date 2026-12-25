@@ -168,6 +168,12 @@ software-update-checker/
    └─ cli/                 CI 向けのコマンドライン版（引数の解析と、テキスト・JSON・SARIF の出力）
 ```
 
+### 画面の部品
+
+ボタン・入力欄などの基本の見た目と配色、ラベル・状態・メッセージ・短い表・アイコンは、共通の部品集 [tamacat-svelte-ui](https://github.com/tamacat/tamacat-svelte-ui)（`@tamacat/svelte-ui`）を使います。この画面だけのスタイルは `src/app.css` にあります。
+
+npm には公開されていないので、GitHub Release のパッケージを URL で指定し、内容は `package-lock.json` のハッシュで固定しています。更新するときは、URL のバージョン（2 か所）を変えて `npm install <URL>` を実行します。
+
 ### セキュリティ上の設計
 
 - **外部 API はすべて Rust 側から呼ぶ**: 画面（WebView）には外部への通信を許可していません。

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getVersion } from '@tauri-apps/api/app';
+  import Icon from '@tamacat/svelte-ui/Icon.svelte';
   import { t } from './i18n';
   import { availableTimeZones, FONT_SCALES, isValidTimeZone, prefs, systemTimeZone } from './prefs.svelte';
   import * as api from './api';
@@ -143,7 +144,7 @@
 <dialog bind:this={dialog} onclose={onClose} class="settings" aria-labelledby="settings-title">
   <header class="dialog-head">
     <h2 id="settings-title">{t('settings.title')}</h2>
-    <button class="icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => dialog.close()}>×</button>
+    <button class="ghost icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => dialog.close()}><Icon name="close" /></button>
   </header>
 
   <div class="dialog-body">
@@ -168,11 +169,11 @@
 
         <span>{t('settings.timeZone')}</span>
         <span class="tz">
-          <label class="small">
+          <label class="check small">
             <input type="radio" name="tz" checked={prefs.timeZone === 'system'} onchange={() => setTimeZoneMode('system')} />
             {t('settings.timeZoneSystem', { zone: systemTimeZone() })}
           </label>
-          <label class="small">
+          <label class="check small">
             <input type="radio" name="tz" checked={prefs.timeZone !== 'system'} onchange={() => setTimeZoneMode('custom')} />
             {t('settings.timeZoneCustom')}
             <input
@@ -237,8 +238,8 @@
 
     <fieldset>
       <legend>{t('settings.judgement')}</legend>
-      <label><input type="checkbox" bind:checked={options.includePrerelease} /> {t('settings.includePrerelease')}</label>
-      <label><input type="checkbox" bind:checked={options.supplyChain} /> {t('settings.supplyChain')}</label>
+      <label class="check"><input type="checkbox" bind:checked={options.includePrerelease} /> {t('settings.includePrerelease')}</label>
+      <label class="check"><input type="checkbox" bind:checked={options.supplyChain} /> {t('settings.supplyChain')}</label>
       <label>
         {t('settings.staleBefore')}
         <input type="number" min="1" max="20" bind:value={options.staleYears} />
@@ -265,7 +266,7 @@
 
     <fieldset>
       <legend>{t('settings.cache')}</legend>
-      <label><input type="checkbox" bind:checked={options.useCache} /> {t('settings.useCache')}</label>
+      <label class="check"><input type="checkbox" bind:checked={options.useCache} /> {t('settings.useCache')}</label>
       <button onclick={onClearCache}>{t('settings.clearCache')}</button>
     </fieldset>
 
@@ -299,7 +300,7 @@
   <dialog bind:this={noticesDialog} class="settings notices" aria-labelledby="notices-title">
     <header class="dialog-head">
       <h2 id="notices-title">{t('about.noticesTitle')}</h2>
-      <button class="icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => noticesDialog.close()}>×</button>
+      <button class="ghost icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => noticesDialog.close()}><Icon name="close" /></button>
     </header>
     <div class="dialog-body">
       <pre class="notices-text">{notices ?? ''}</pre>
